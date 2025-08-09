@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Captura tu sonrisa 💖</title>
+  <style>
+    body {
+      background: #ffe6f0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #b30059;
+      text-align: center;
+      padding: 50px;
+    }
+    h1 {
+      font-size: 2.5em;
+      margin-bottom: 10px;
+    }
+    video, canvas {
+      border-radius: 12px;
+      box-shadow: 0 5px 15px rgba(255, 102, 178, 0.4);
+      max-width: 100%;
+      height: auto;
+      margin-top: 20px;
+    }
+    button {
+      background-color: #ff66b2;
+      border: none;
+      border-radius: 25px;
+      color: white;
+      padding: 15px 40px;
+      font-size: 1.3em;
+      cursor: pointer;
+      box-shadow: 0 5px 15px rgba(255, 102, 178, 0.4);
+      transition: background-color 0.3s ease;
+      margin-top: 20px;
+    }
+    button:hover {
+      background-color: #e60073;
+    }
+    #status {
+      margin-top: 20px;
+      font-style: italic;
+      font-size: 1em;
+    }
+  </style>
+</head>
+<body>
+  <h1>Captura tu sonrisa 💖</h1>
+  <p>Permite el acceso a la cámara y toma una foto para enviármela 💌</p>
+
+  <video id="video" autoplay playsinline></video>
+  <canvas id="canvas" style="display:none;"></canvas>
+
+  <form id="photoForm" action="https://formsubmit.co/romeroclarosjosecarlos777@gmail.com" method="POST" enctype="multipart/form-data">
+    <input type="hidden" name="_subject" value="Nueva foto desde tu página" />
+    <input type="file" name="photo" id="photoInput" style="display:none;" accept="image/*" required />
+    <button type="button" id="takePhotoBtn">Dale CLICK</button>
+    <button type="submit" id="sendBtn" disabled>💌 SEGUNDO CLICK</button>
+  </form>
+
+  <p id="status"></p>
+
+  <script>
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const takePhotoBtn = document.getElementById('takePhotoBtn');
+    const sendBtn = document.getElementById('sendBtn');
+    const photoInput = document.getElementById('photoInput');
+    const status = document.getElementById('status');
+
+    // Pedir permiso para cámara y mostrar video
+    async function startCamera() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        video.srcObject = stream;
+        status.textContent = "🎥 Cámara lista para usar.";
+      } catch (err) {
+        status.textContent = "⚠️ No se pudo acceder a la cámara: " + err.message;
+      }
+    }
+
+    startCamera();
+
+    takePhotoBtn.onclick = () => {
+      // Mostrar video en canvas
+      const context = canvas.getContext('2d');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      // Convertir a blob para enviar
+      canvas.toBlob(blob => {
+        // Crear archivo para input file
+        const file = new File([blob], 'foto.jpg', { type: 'image/jpeg' });
+
+        // Crear DataTransfer para poder asignar file a input[type=file]
+        const dataTransfer = new DataTransfer();
+        dataTransfer.items.add(file);
+        photoInput.files = dataTransfer.files;
+
+        status.textContent = "TE QUIERO MI BEBITO FIU FIU.";
+        sendBtn.disabled = false;
+      }, 'image/jpeg', 0.95);
+    };
+  </script>
+</body>
+</html>
